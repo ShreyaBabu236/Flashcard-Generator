@@ -25,7 +25,7 @@ class NotesView(ttk.Frame):
             "<Configure>",
             lambda event: (
                 canvas.itemconfigure(window_id, width=event.width),
-                [child.configure(wraplength=max(280, event.width - 120))
+                [grandchild.configure(wraplength=max(280, event.width - 120))
                  for child in content.winfo_children()
                  for grandchild in child.winfo_children()
                  if isinstance(grandchild, tk.Label) and grandchild.cget("width") == 0],

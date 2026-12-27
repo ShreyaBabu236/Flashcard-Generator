@@ -65,6 +65,7 @@ Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
+python -m nltk.downloader punkt_tab
 ```
 
 ## Running the Application

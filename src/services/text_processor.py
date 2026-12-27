@@ -25,57 +25,55 @@ _STOP_WORDS = {
     "for", "from", "have", "into", "its", "more", "most", "other", "our",
     "same", "some", "such", "than", "that", "their", "there", "these",
     "they", "this", "those", "through", "under", "use", "was", "were",
-    "what", "when", "where", "which", "with", "would", "your",
+    "what", "when", "where", "which", "with", "would", "your","the", "all", "any", "will", "how", "has", "had", "not",
 }
 
 
-def clean_text(text: str) -> str:
-    """Normalize whitespace while retaining paragraph boundaries."""
-    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-    paragraphs = [" ".join(line.split()) for line in normalized.split("\n")]
-    return "\n".join(line for line in paragraphs if line).strip()
-
-
-_HEADING_PREFIX = re.compile(
-    r"^(?P<heading>(?:\d+(?:\.\d+)*[.)]?\s+)?"
-    r"(?:introduction|overview|important concepts?|chapter|section|"
-    r"computer networks?|network protocols?|key concepts?)[^\n.!?]{1,70}?)"
-    r"(?=\s+(?:A|An|The)\s+[a-z])",
-    re.IGNORECASE,
-)
+_BULLET = re.compile(r"^(?:[-*\u2022]|\d+[.)])\s+")
 
 
 def _is_heading(line: str) -> bool:
+    """A short title-like line without ending punctuation."""
     words = _WORD_PATTERN.findall(line)
-    if not words or len(words) > 10 or re.search(r"[.!?]$", line):
+    if not words or len(words) > 8 or re.search(r"[.!?,;]$", line):
         return False
-    return bool(
-        re.match(r"^\s*\d+(?:\.\d+)*[.)]?\s+", line)
-        or line.lower().startswith(
-            ("introduction", "overview", "important concepts", "chapter", "section")
+    return all(word[0].isupper() for word in words if len(word) > 3)
+
+
+def clean_text(text: str) -> str:
+    """Normalize whitespace and rejoin lines that were wrapped mid-sentence."""
+    lines: list[str] = []
+    can_join = False
+    for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        line = " ".join(raw.split())
+        if not line:
+            can_join = False
+            continue
+        previous = lines[-1] if lines else ""
+        wrapped = (
+            can_join
+            and not re.search(r"[.!?:]$", previous)
+            and not _BULLET.match(line)
+            and (line[0].islower() or previous.endswith((",", "-"))
+                 or (len(previous.split()) >= 8 and not _is_heading(previous)))
         )
-    )
+        if not wrapped:
+            lines.append(line)
+        elif previous.endswith("-") and line[0].islower():
+            lines[-1] = previous[:-1] + line
+        else:
+            lines[-1] = f"{previous} {line}"
+        can_join = True
+    return "\n".join(lines)
 
 
 def split_headings(text: str) -> tuple[list[str], list[str]]:
-    """Separate standalone headings and common heading prefixes from prose."""
+    """Separate standalone headings from prose lines."""
     headings: list[str] = []
-    prose_lines: list[str] = []
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        match = _HEADING_PREFIX.match(line)
-        if match:
-            heading = match.group("heading").strip()
-            headings.append(heading)
-            prose_lines.append(line[match.end():].strip())
-        elif _is_heading(line):
-            headings.append(line)
-        else:
-            prose_lines.append(line)
-    return headings, "\n".join(prose_lines)
-
+    prose: list[str] = []
+    for line in text.splitlines():
+        (headings if _is_heading(line) else prose).append(line)
+    return headings, "\n".join(prose)
 
 def _sentences_from_nltk(text: str) -> list[str]:
     try:
@@ -92,12 +90,12 @@ def _sentences_from_nltk(text: str) -> list[str]:
 def extract_sentences(text: str) -> tuple[list[str], list[str]]:
     """Return prose sentences and headings kept separately for organization."""
     headings, prose = split_headings(text)
-    return _sentences_from_nltk(prose), headings
+    sentences = [s for line in prose.splitlines() for s in _sentences_from_nltk(line)]
+    return sentences, headings
 
 
-def extract_key_sentences(text: str) -> list[str]:
+def extract_key_sentences(sentences: list[str]) -> list[str]:
     """Rank informative, distinct sentences while spreading selections out."""
-    sentences = _sentences_from_nltk(text)
     words_by_sentence = [
         [word.lower() for word in _WORD_PATTERN.findall(sentence)
          if word.lower() not in _STOP_WORDS]
@@ -168,12 +166,12 @@ def process_text(text: str) -> ProcessedText:
     sentences, headings = extract_sentences(cleaned)
     if not sentences:
         raise ValueError("Could not identify any sentences in the study material.")
+        key_points = extract_key_sentences(sentences)
+    key_points = extract_key_sentences(sentences)
     return ProcessedText(
         cleaned_text=cleaned,
-        key_points=extract_key_sentences("\n".join(sentences)),
+        key_points=key_points,
         sentences=sentences,
-        revision_notes=generate_revision_notes(
-            sentences, extract_key_sentences("\n".join(sentences))
-        ),
+        revision_notes=generate_revision_notes(sentences, key_points),
         headings=headings,
     )
