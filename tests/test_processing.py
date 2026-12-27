@@ -31,6 +31,9 @@ class ProcessingTests(unittest.TestCase):
         result, _ = run("Deadlock Conditions\nMutual exclusion is a condition where one process holds a resource.")
         self.assertEqual(result.headings, ["Deadlock Conditions"])
         self.assertTrue(result.sentences[0].startswith("Mutual"))
+    def test_conditional_sentence_makes_no_card(self):
+        _, cards = run("If Derived is a subtype of Base, code expecting Base should accept Derived.")
+        self.assertEqual(cards, [])
 
 
 if __name__ == "__main__":

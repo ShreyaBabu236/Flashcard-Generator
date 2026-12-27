@@ -40,23 +40,23 @@ class HomeView(ttk.Frame):
             ("▣", "Flashcards", self._open_flashcards),
             ("◷", "Study History", self.on_history),
         ]:
-            row = tk.Frame(sidebar, bg="#172554")
+            row = tk.Frame(sidebar, bg="#123C3A")
             row.pack(fill="x", padx=18, pady=3)
             tk.Button(row, text=f"{icon}  {label}", command=command, anchor="w",
-                      bg="#1D2D63", fg="#E0E7FF", activebackground="#334A8A",
+                      bg="#1D5451", fg="#FFE58A", activebackground="#2B7570",
                       activeforeground="#FFFFFF", relief="flat", borderwidth=0,
                       padx=12, pady=9, font=("Segoe UI", 11, "bold")).pack(fill="x")
-        tk.Label(sidebar, text="LOCAL • PRIVATE • SIMPLE", bg="#172554", fg="#818CF8",
+        tk.Label(sidebar, text="LOCAL • PRIVATE • SIMPLE", bg="#123C3A", fg="#FFD84D",
                  font=("Segoe UI", 8, "bold")).pack(side="bottom", anchor="w", padx=30, pady=28)
 
         main = ttk.Frame(self, style="App.TFrame")
         main.pack(side="left", fill="both", expand=True, padx=36, pady=32)
-        ttk.Label(main, text="What are you learning today?", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(main, text="What are you learning today?", style="Page.Section.TLabel").pack(anchor="w")
         ttk.Label(main, text="Paste your study material or bring in a PDF to get started.",
-                  style="Muted.TLabel").pack(anchor="w", pady=(6, 22))
+                  style="Page.Muted.TLabel").pack(anchor="w", pady=(6, 22))
 
         input_card = tk.Frame(main, bg="#FFFFFF", padx=24, pady=22,
-                              highlightbackground="#D8DEFF", highlightthickness=1)
+                              highlightbackground="#F0DFA6", highlightthickness=1)
         input_card.pack(fill="x")
         top = ttk.Frame(input_card, style="Card.TFrame")
         top.pack(fill="x")
@@ -67,11 +67,11 @@ class HomeView(ttk.Frame):
         ttk.Label(input_card, textvariable=self.source_var, style="Muted.TLabel").pack(anchor="w", pady=(8, 0))
 
         self.text = tk.Text(input_card, height=9, wrap="word", undo=True,
-                            bg="#F8FAFC", fg="#1E293B", insertbackground="#7C3AED",
+                            bg="#FFFDF5", fg="#15232B", insertbackground="#C9362B",
                             relief="flat", bd=0, padx=16, pady=14, font=("Segoe UI", 11))
         self.text.pack(fill="both", expand=True, pady=(18, 12))
         self.text.insert("1.0", "Paste your notes, lecture content, or textbook excerpt here...")
-        self.text.configure(fg="#94A3B8")
+        self.text.configure(fg="#7A8C90")
         self.text.bind("<FocusIn>", self._clear_hint)
         ttk.Label(input_card, textvariable=self.status_var, style="Muted.TLabel",
                   wraplength=600).pack(anchor="w")
@@ -79,7 +79,7 @@ class HomeView(ttk.Frame):
                    command=self._generate).pack(anchor="e", pady=(16, 0))
         modes = ttk.Frame(main, style="App.TFrame")
         modes.pack(fill="x", pady=(20, 0))
-        ttk.Label(modes, text="Or jump straight to a mode", style="Muted.TLabel").pack(anchor="w")
+        ttk.Label(modes, text="Or jump straight to a mode", style="Page.Muted.TLabel").pack(anchor="w")
         buttons = ttk.Frame(modes, style="App.TFrame")
         buttons.pack(fill="x", pady=(8, 0))
         ttk.Button(buttons, text="▤  Revision Notes", style="Mode.TButton",
@@ -98,7 +98,7 @@ class HomeView(ttk.Frame):
             command=self.on_history,
         ).pack(side="left")
         outer = tk.Frame(parent, bg="#FFFFFF", padx=10, pady=10,
-                         highlightbackground="#D8DEFF", highlightthickness=1)
+                         highlightbackground="#F0DFA6", highlightthickness=1)
         outer.pack(fill="both", expand=True, pady=(0, 8))
         canvas = tk.Canvas(outer, bg="#FFFFFF", highlightthickness=0, height=170)
         scrollbar = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
@@ -110,15 +110,15 @@ class HomeView(ttk.Frame):
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         for material in reversed(self.history):
-            card = tk.Frame(content, bg="#F4F5FF", padx=16, pady=11,
-                            highlightbackground="#C7D2FE", highlightthickness=1)
+            card = tk.Frame(content, bg="#EAF7F2", padx=16, pady=11,
+                            highlightbackground="#BFE8DA", highlightthickness=1)
             card.pack(fill="x", padx=6, pady=5)
-            tk.Label(card, text=material["title"], bg="#F4F5FF", fg="#172554",
+            tk.Label(card, text=material["title"], bg="#EAF7F2", fg="#123C3A",
                      font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x")
             date = material.get("created_at", "").replace("T", " ")[:16] or "Saved material"
             tk.Label(card, text=f'{material["source"]}  •  {len(material["revision_notes"])} notes  •  {len(material["flashcards"])} cards  •  {date}',
-                     bg="#F4F5FF", fg="#64748B", font=("Segoe UI", 9), anchor="w").pack(fill="x", pady=(4, 9))
-            actions = tk.Frame(card, bg="#F4F5FF")
+                     bg="#EAF7F2", fg="#52666B", font=("Segoe UI", 9), anchor="w").pack(fill="x", pady=(4, 9))
+            actions = tk.Frame(card, bg="#EAF7F2")
             actions.pack(fill="x")
             ttk.Button(actions, text="Open", style="Secondary.TButton",
                        command=lambda item=material: self.on_select(item)).pack(side="left")
@@ -140,7 +140,7 @@ class HomeView(ttk.Frame):
     def _clear_hint(self, _event=None):
         if self.text.get("1.0", "end-1c") == "Paste your notes, lecture content, or textbook excerpt here...":
             self.text.delete("1.0", "end")
-            self.text.configure(fg="#1E293B")
+            self.text.configure(fg="#15232B")
 
     def _upload_pdf(self):
         path = filedialog.askopenfilename(title="Choose a PDF", filetypes=[("PDF files", "*.pdf")])
@@ -151,7 +151,7 @@ class HomeView(ttk.Frame):
             self._clear_hint()
             self.text.delete("1.0", "end")
             self.text.insert("1.0", extracted)
-            self.text.configure(fg="#1E293B")
+            self.text.configure(fg="#15232B")
             self.source = Path(path).name
             self.title = Path(path).stem.replace("_", " ").replace("-", " ").title()
             self.source_var.set(f"PDF • {self.source}  •  {len(extracted):,} characters")

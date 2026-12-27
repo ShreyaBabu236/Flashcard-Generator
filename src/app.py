@@ -23,7 +23,7 @@ class FlashcardGeneratorApp(tk.Tk):
         self.title("Flashcard Generator")
         self.geometry("1120x760")
         self.minsize(900, 620)
-        self.configure(bg="#F5F7FF")
+        self.configure(bg="#FFF9E8")
 
         self._configure_styles()
         self.content = ttk.Frame(self, style="App.TFrame")
@@ -36,30 +36,34 @@ class FlashcardGeneratorApp(tk.Tk):
     def _configure_styles(self) -> None:
         style = ttk.Style(self)
         style.theme_use("clam")
-        style.configure("App.TFrame", background="#F5F7FF")
+        style.configure("App.TFrame", background="#FFF9E8")
         style.configure("Card.TFrame", background="#FFFFFF")
-        style.configure("Sidebar.TFrame", background="#172554")
-        style.configure("Header.TLabel", background="#172554", foreground="#FFFFFF",
-                        font=("Segoe UI", 20, "bold"))
-        style.configure("Subtitle.TLabel", background="#172554", foreground="#C7D2FE",
+        style.configure("Sidebar.TFrame", background="#123C3A")
+        style.configure("Header.TLabel", background="#123C3A", foreground="#FFFFFF",
+                        font=("Trebuchet MS", 20, "bold"))
+        style.configure("Subtitle.TLabel", background="#123C3A", foreground="#BFE8DA",
                         font=("Segoe UI", 10))
-        style.configure("Body.TLabel", background="#FFFFFF", foreground="#1E293B",
+        style.configure("Body.TLabel", background="#FFFFFF", foreground="#15232B",
                         font=("Segoe UI", 11))
-        style.configure("Muted.TLabel", background="#FFFFFF", foreground="#64748B",
+        style.configure("Muted.TLabel", background="#FFFFFF", foreground="#52666B",
                         font=("Segoe UI", 10))
-        style.configure("Section.TLabel", background="#FFFFFF", foreground="#172554",
-                        font=("Segoe UI", 16, "bold"))
-        style.configure("Accent.TButton", background="#7C3AED", foreground="#FFFFFF",
+        style.configure("Section.TLabel", background="#FFFFFF", foreground="#123C3A",
+                        font=("Trebuchet MS", 16, "bold"))
+        style.configure("Page.Section.TLabel", background="#FFF9E8")
+        style.configure("Page.Muted.TLabel", background="#FFF9E8")
+        style.configure("Accent.TButton", background="#C9362B", foreground="#FFFFFF",
                         font=("Segoe UI", 11, "bold"), padding=(20, 12), borderwidth=0)
-        style.map("Accent.TButton", background=[("active", "#6D28D9"), ("pressed", "#5B21B6")])
-        style.configure("Secondary.TButton", background="#E0E7FF", foreground="#3730A3",
+        style.map("Accent.TButton", background=[("active", "#AE2D24"), ("pressed", "#8F231C")])
+        style.configure("Secondary.TButton", background="#FFE58A", foreground="#3D2F00",
                         font=("Segoe UI", 10, "bold"), padding=(13, 9), borderwidth=0)
-        style.map("Secondary.TButton", background=[("active", "#C7D2FE"), ("pressed", "#A5B4FC")])
-        style.configure("Mode.TButton", background="#FFFFFF", foreground="#172554",
+        style.map("Secondary.TButton", background=[("active", "#BFE8DA"), ("pressed", "#F5C518")])
+        style.configure("Mode.TButton", background="#FFFFFF", foreground="#123C3A",
                         font=("Segoe UI", 11, "bold"), padding=(16, 12), borderwidth=0)
-        style.map("Mode.TButton", background=[("active", "#EEF2FF"), ("pressed", "#E0E7FF")])
+        style.map("Mode.TButton", background=[("active", "#FFF1B8"), ("pressed", "#FFE58A")])
+        style.configure("Study.Horizontal.TProgressbar", background="#2B9C7A",
+                        troughcolor="#F0DFA6", borderwidth=0, thickness=10)
         style.configure("TEntry", padding=9, fieldbackground="#FFFFFF")
-        style.configure("TNotebook", background="#F5F7FF", borderwidth=0)
+        style.configure("TNotebook", background="#FFF9E8", borderwidth=0)
 
     def _clear_content(self) -> None:
         for child in self.content.winfo_children():
