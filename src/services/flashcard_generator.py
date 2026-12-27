@@ -3,34 +3,13 @@
 import re
 
 
-_HEADING_LINE = re.compile(
-    r"^\s*(?:\d+(?:\.\d+)*[.)]?\s+)?"
-    r"(?:introduction|overview|important concepts?|chapter|section|"
-    r"computer networks?|network protocols?|key concepts?)"
-    r"(?:\s+[\w-]+){0,8}\s*$",
-    re.IGNORECASE,
-)
-_HEADING_PREFIX = re.compile(
-    r"^(?:\d+(?:\.\d+)*[.)]?\s+)?"
-    r"(?:introduction|overview|important concepts?|chapter|section|"
-    r"computer networks?|network protocols?|key concepts?)[^\n.!?]{1,70}?"
-    r"(?=\s+(?:A|An|The)\s+[a-z])",
-    re.IGNORECASE,
-)
+
 _INVALID_SUBJECTS = {"it", "this", "that", "they", "these", "those", "there"}
 
 
 def _clean_source_sentences(sentences: list[str]) -> list[str]:
-    cleaned: list[str] = []
-    for sentence in sentences:
-        for line in sentence.splitlines():
-            line = " ".join(line.split()).strip()
-            if not line or _HEADING_LINE.fullmatch(line):
-                continue
-            line = _HEADING_PREFIX.sub("", line).strip()
-            if line and not _HEADING_LINE.fullmatch(line):
-                cleaned.append(line)
-    return cleaned
+    cleaned = [" ".join(sentence.split()) for sentence in sentences]
+    return [sentence for sentence in cleaned if sentence]
 
 
 def _question_subject(value: str) -> str:
@@ -47,11 +26,12 @@ def _action_subject(value: str) -> str:
     return _lower_initial(subject)
 
 
+
 def _lower_initial(value: str) -> str:
-    if not value or value.isupper():
+    """Lowercase the first letter, but leave acronyms such as DNS alone."""
+    if not value or any(char.isupper() for char in value.split()[0][1:]):
         return value
     return value[0].lower() + value[1:]
-
 
 def _base_verb(value: str) -> str:
     verb = value.lower()
@@ -119,9 +99,10 @@ def generate_flashcards(sentences: list[str] | str) -> list[dict[str, str | int]
         (re.compile(r"^(.+?)\s+is responsible for\s+(.+?)[.!?]?$", re.I),
          lambda match: f"What is {_question_subject(match.group(1))} responsible for?"),
         (re.compile(r"^(.+?)\s+(is|are|refers to|means|is known as)\s+(.+?)[.!?]?$", re.I),
-         lambda match: f"What is {_question_subject(match.group(1))}?"),
+        lambda match: f"What {'are' if match.group(2).lower() == 'are' else 'is'} {_question_subject(match.group(1))}?"),
         (re.compile(r"^(.+?)\s+(consists of|contains|uses)\s+(.+?)[.!?]?$", re.I),
-         lambda match: f"What does {_action_subject(match.group(1))} {match.group(2).lower()}?"),
+        lambda match: f"What does {_action_subject(match.group(1))} "
+ f"{ {'consists of': 'consist of', 'contains': 'contain', 'uses': 'use'}[match.group(2).lower()]}?"),
         (re.compile(r"^(.+?)\s+operates?\s+at\s+(.+?)[.!?]?$", re.I),
          lambda match: f"At which layer does {_action_subject(match.group(1))} operate?"),
         (re.compile(r"^(.+?)\s+(provides|enables|allows)\s+(.+?)[.!?]?$", re.I),
