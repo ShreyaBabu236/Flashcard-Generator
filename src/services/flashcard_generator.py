@@ -1,8 +1,7 @@
 """Deterministic question-and-answer flashcard generation."""
 
 import re
-
-
+import nltk
 
 _INVALID_SUBJECTS = {"it", "this", "that", "they", "these", "those", "there"}
 
@@ -85,6 +84,21 @@ def _is_valid_question(question: str, source: str, subject: str) -> bool:
         return False
     return True
 
+def _blank_card(sentence: str) -> tuple[str, str] | None:
+    """Hide one important noun, chosen using part-of-speech tags."""
+    try:
+        tagged = nltk.pos_tag(re.findall(r"[A-Za-z][A-Za-z0-9-]*", sentence))
+    except LookupError:
+        return None
+    if tagged and tagged[0][0].lower() in _INVALID_SUBJECTS:
+        return None
+    nouns = [(word, tag) for word, tag in tagged if tag.startswith("NN") and len(word) > 2]
+    if not nouns:
+        return None
+    # Prefer proper nouns and acronyms, then longer words.
+    word = max(nouns, key=lambda item: (item[1].startswith("NNP"), len(item[0])))[0]
+    question = re.sub(rf"\b{re.escape(word)}\b", "_____", sentence)
+    return f"Fill in the blank: {question}", word
 
 def generate_flashcards(sentences: list[str] | str) -> list[dict[str, str | int]]:
     """Create cards only when a sentence yields a natural concept question."""
@@ -129,4 +143,10 @@ def generate_flashcards(sentences: list[str] | str) -> list[dict[str, str | int]
             seen.add(key)
             cards.append({"id": len(cards) + 1, "question": question, "answer": normalized})
             break
+        if not any(card["answer"] == normalized for card in cards):
+            blank = _blank_card(normalized)
+            if blank and blank[0].lower() not in seen:
+                seen.add(blank[0].lower())
+                cards.append({"id": len(cards) + 1, "question": blank[0],
+                              "answer": f"{blank[1]}\n\n{normalized}"})
     return cards
