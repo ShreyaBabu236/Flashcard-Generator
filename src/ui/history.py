@@ -11,7 +11,7 @@ class HistoryView(ttk.Frame):
         super().__init__(parent, style="App.TFrame", padding=36)
         ttk.Button(self, text="← Back to input", style="Secondary.TButton",
                    command=on_home).pack(anchor="w")
-        ttk.Label(self, text="Study History", style="Section.TLabel").pack(
+        ttk.Label(self, text="Study History", style="Page.Section.TLabel").pack(
             anchor="w", pady=(20, 5)
         )
         ttk.Label(
@@ -21,7 +21,7 @@ class HistoryView(ttk.Frame):
         ).pack(anchor="w")
 
         outer = tk.Frame(self, bg="#FFFFFF", padx=14, pady=14,
-                         highlightbackground="#D8DEFF", highlightthickness=1)
+                         highlightbackground="#F0DFA6", highlightthickness=1)
         outer.pack(fill="both", expand=True, pady=22)
         canvas = tk.Canvas(outer, bg="#FFFFFF", highlightthickness=0)
         scrollbar = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
@@ -42,14 +42,14 @@ class HistoryView(ttk.Frame):
                 content,
                 text="No Study History Yet",
                 bg="#FFFFFF",
-                fg="#172554",
-                font=("Segoe UI", 18, "bold"),
+                fg="#123C3A",
+                font=("Trebuchet MS", 18, "bold"),
             ).pack(pady=(90, 6))
             tk.Label(
                 content,
                 text="Generate your first study material to see it here.",
                 bg="#FFFFFF",
-                fg="#64748B",
+                fg="#52666B",
                 font=("Segoe UI", 11),
             ).pack()
             return
@@ -61,19 +61,19 @@ class HistoryView(ttk.Frame):
     def _add_material_card(parent, material, on_open, on_delete):
         card = tk.Frame(
             parent,
-            bg="#F4F5FF",
+            bg="#EAF7F2",
             padx=18,
             pady=14,
-            highlightbackground="#C7D2FE",
+            highlightbackground="#BFE8DA",
             highlightthickness=1,
         )
         card.pack(fill="x", padx=8, pady=7)
         tk.Label(
             card,
             text=material.get("title", "Study Material"),
-            bg="#F4F5FF",
-            fg="#172554",
-            font=("Segoe UI", 13, "bold"),
+            bg="#EAF7F2",
+            fg="#123C3A",
+            font=("Trebuchet MS", 13, "bold"),
             anchor="w",
         ).pack(fill="x")
         created_at = material.get("created_at", "").replace("T", " ")
@@ -87,12 +87,12 @@ class HistoryView(ttk.Frame):
         tk.Label(
             card,
             text=details,
-            bg="#F4F5FF",
-            fg="#64748B",
+            bg="#EAF7F2",
+            fg="#52666B",
             font=("Segoe UI", 10),
             anchor="w",
         ).pack(fill="x", pady=(4, 10))
-        actions = tk.Frame(card, bg="#F4F5FF")
+        actions = tk.Frame(card, bg="#EAF7F2")
         actions.pack(fill="x")
         ttk.Button(
             actions,
