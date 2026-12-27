@@ -167,6 +167,7 @@ def process_text(text: str) -> ProcessedText:
     if not sentences:
         raise ValueError("Could not identify any sentences in the study material.")
         key_points = extract_key_sentences(sentences)
+    key_points = extract_key_sentences(sentences)
     return ProcessedText(
         cleaned_text=cleaned,
         key_points=key_points,
