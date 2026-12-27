@@ -3,7 +3,7 @@
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-
+import math
 import nltk
 
 
@@ -102,11 +102,16 @@ def extract_key_sentences(sentences: list[str]) -> list[str]:
         for sentence in sentences
     ]
     frequencies = Counter(word for words in words_by_sentence for word in words)
+    sentence_counts = Counter(word for words in words_by_sentence for word in set(words))
+    weights = {
+        word: count * (math.log((1 + len(sentences)) / (1 + sentence_counts[word])) + 1)
+        for word, count in frequencies.items()
+    }
     scored = []
     for index, (sentence, words) in enumerate(zip(sentences, words_by_sentence)):
         if len(words) < 5 or len(words) > 45:
             continue
-        frequency_score = sum(frequencies[word] for word in set(words)) / len(set(words))
+        frequency_score = sum(weights[word] for word in set(words)) / len(set(words))
         length_score = 1.0 - abs(16 - len(words)) / 32
         score = frequency_score + max(0.0, length_score)
         scored.append((score, index, sentence))
